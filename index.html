@@ -1,0 +1,793 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-deep: #0a0f16;
+    --bg-ink: #0d1420;
+    --bg-glass: rgba(18, 28, 44, 0.7);
+    --bg-card: rgba(16, 24, 36, 0.85);
+    --border-soft: rgba(115, 180, 255, 0.14);
+    --border-strong: rgba(115, 180, 255, 0.32);
+    --accent: #78d5ff;
+    --accent-strong: #2ebcff;
+    --accent-glow: rgba(120, 213, 255, 0.35);
+    --lime: #8df56a;
+    --amber: #f7c45b;
+    --amber-glow: rgba(247, 196, 91, 0.45);
+    --danger: #ff6b6b;
+    --text-main: #e7f0ff;
+    --text-soft: rgba(231, 240, 255, 0.62);
+    --text-dim: rgba(231, 240, 255, 0.42);
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Space Grotesk', system-ui, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(800px 380px at 15% -10%, rgba(46, 188, 255, 0.18), transparent 60%),
+      radial-gradient(900px 500px at 90% 10%, rgba(141, 245, 106, 0.12), transparent 65%),
+      linear-gradient(160deg, #070b12 0%, #0b111b 35%, #070a11 100%);
+    color: var(--text-main);
+    font-family: var(--sans);
+    padding: 2.5rem 1.25rem 3rem;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+      radial-gradient(circle at 80% 10%, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      radial-gradient(circle at 50% 80%, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 120px 120px, 160px 160px, 200px 200px;
+    opacity: 0.25;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app-shell {
+    max-width: 980px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .app-header {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 0.6rem;
+    margin-bottom: 2.4rem;
+  }
+
+  .bolt-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(120, 213, 255, 0.2), rgba(46, 188, 255, 0.1));
+    border: 1px solid rgba(120, 213, 255, 0.35);
+    font-size: 1.8rem;
+    animation: pulse 2.6s ease-in-out infinite;
+    box-shadow: 0 18px 45px rgba(46, 188, 255, 0.12);
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: translateY(0); box-shadow: 0 18px 45px rgba(46, 188, 255, 0.12); }
+    50% { transform: translateY(-4px); box-shadow: 0 22px 55px rgba(46, 188, 255, 0.22); }
+  }
+
+  .app-title {
+    font-size: clamp(1.4rem, 2vw + 1rem, 2.4rem);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .app-subtitle {
+    font-size: 0.98rem;
+    color: var(--text-soft);
+    max-width: 460px;
+  }
+
+  .panel-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: 0 20px 50px rgba(5, 10, 18, 0.55);
+    backdrop-filter: blur(12px);
+  }
+
+  .panel-label {
+    font-family: var(--mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  .panel-label::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  .label-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .unit-toggle {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(120, 213, 255, 0.2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .unit-toggle button {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    padding: 0.35rem 0.7rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.18s ease;
+  }
+
+  .unit-toggle button.active {
+    background: rgba(120, 213, 255, 0.22);
+    color: var(--text-main);
+    box-shadow: inset 0 0 12px rgba(120, 213, 255, 0.18);
+  }
+
+  .weather-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .weather-stat {
+    background: var(--bg-glass);
+    border: 1px solid rgba(120, 213, 255, 0.2);
+    border-radius: 14px;
+    padding: 0.9rem 0.8rem;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--text-soft);
+    margin-top: 4px;
+  }
+
+  .speed-highlight {
+    background: rgba(247, 196, 91, 0.08);
+    border: 1px solid rgba(247, 196, 91, 0.25);
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.9rem;
+    gap: 14px;
+  }
+
+  .speed-label {
+    font-size: 0.82rem;
+    color: var(--text-soft);
+  }
+
+  .formula-note {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: rgba(247, 196, 91, 0.7);
+    margin-top: 4px;
+  }
+
+  .speed-value {
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--amber);
+    white-space: nowrap;
+  }
+
+  .location-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    margin-top: 0.9rem;
+  }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .status-dot.active { background: var(--lime); box-shadow: 0 0 10px rgba(141, 245, 106, 0.8); }
+  .status-dot.loading { background: var(--amber); animation: shimmer 1s infinite; }
+  .status-dot.error { background: var(--danger); }
+
+  @keyframes shimmer {
+    0%, 100% { transform: scale(1); opacity: 0.65; }
+    50% { transform: scale(1.25); opacity: 1; }
+  }
+
+  .btn-locate {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: linear-gradient(120deg, rgba(120, 213, 255, 0.2), rgba(46, 188, 255, 0.1));
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    color: var(--text-main);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 1rem;
+    text-transform: uppercase;
+  }
+
+  .btn-locate:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 30px rgba(46, 188, 255, 0.18);
+  }
+
+  .error-msg {
+    font-size: 0.76rem;
+    color: var(--danger);
+    margin-top: 0.5rem;
+    text-align: center;
+  }
+
+  .stopwatch-display {
+    text-align: center;
+    padding: 1.6rem 0 1rem;
+  }
+
+  .timer-digits {
+    font-family: var(--mono);
+    font-size: clamp(2.6rem, 4vw, 3.6rem);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .timer-ms {
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--text-soft);
+  }
+
+  .timer-unit {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    margin-top: 6px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 1.1rem;
+  }
+
+  .btn-main {
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    border: none;
+    text-transform: uppercase;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+    color: #041019;
+    box-shadow: 0 18px 35px rgba(46, 188, 255, 0.3);
+  }
+
+  .btn-start:hover { filter: brightness(1.08); }
+  .btn-start:active { transform: translateY(1px) scale(0.99); }
+
+  .btn-stop {
+    background: rgba(255, 107, 107, 0.14);
+    border: 1px solid rgba(255, 107, 107, 0.35) !important;
+    color: var(--danger);
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .btn-stop.active {
+    cursor: pointer;
+    opacity: 1;
+    box-shadow: 0 18px 35px rgba(255, 107, 107, 0.18);
+  }
+
+  .btn-stop.active:hover { background: rgba(255, 107, 107, 0.25); }
+
+  .instruction-bar {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    margin-top: 0.9rem;
+    min-height: 1.2em;
+  }
+
+  .result-panel {
+    display: none;
+    margin-top: 1.2rem;
+    animation: revealResult 0.5s ease-out;
+  }
+
+  .result-panel.visible { display: block; }
+
+  @keyframes revealResult {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .result-distance {
+    text-align: center;
+    padding: 1.4rem 0 0.9rem;
+  }
+
+  .result-km {
+    font-family: var(--mono);
+    font-size: clamp(2.4rem, 4vw, 3.2rem);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .result-unit {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+    margin-top: 6px;
+  }
+
+  .safety-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.45rem 1.1rem;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    margin-top: 0.9rem;
+    text-transform: uppercase;
+  }
+
+  .safety-badge.danger {
+    background: rgba(255, 107, 107, 0.16);
+    border: 1px solid rgba(255, 107, 107, 0.5);
+    color: var(--danger);
+  }
+
+  .safety-badge.warning {
+    background: rgba(247, 196, 91, 0.16);
+    border: 1px solid rgba(247, 196, 91, 0.45);
+    color: var(--amber);
+  }
+
+  .safety-badge.safe {
+    background: rgba(141, 245, 106, 0.14);
+    border: 1px solid rgba(141, 245, 106, 0.45);
+    color: var(--lime);
+  }
+
+  .result-breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 1.1rem;
+  }
+
+  .breakdown-item {
+    text-align: center;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    border: 1px solid rgba(120, 213, 255, 0.12);
+  }
+
+  .breakdown-val {
+    font-family: var(--mono);
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .breakdown-lbl {
+    font-size: 0.67rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .btn-reset {
+    width: 100%;
+    margin-top: 1.1rem;
+    padding: 0.75rem 1rem;
+    background: transparent;
+    border: 1px solid rgba(120, 213, 255, 0.25);
+    border-radius: 12px;
+    color: var(--text-soft);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+  }
+
+  .btn-reset:hover {
+    border-color: rgba(120, 213, 255, 0.45);
+    color: var(--text-main);
+  }
+
+  .lightning-flash {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 240, 140, 0.12);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 999;
+    transition: opacity 0.08s;
+  }
+
+  .lightning-flash.flash { opacity: 1; }
+
+  @media (max-width: 900px) {
+    .panel-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 2rem 1rem 2.5rem; }
+    .panel { padding: 1.2rem; }
+    .btn-row { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="lightning-flash" id="flashOverlay"></div>
+
+<div class="app-shell">
+  <div class="app-header">
+    <div class="bolt-icon" id="boltIcon">&#9889;</div>
+    <div class="app-title">Storm Ranger</div>
+    <div class="app-subtitle">Lightning distance calculator with live atmospheric data.</div>
+  </div>
+
+  <div class="panel-grid">
+    <div class="panel">
+    <div class="panel-label">
+      <span class="label-row">Atmospheric Conditions</span>
+      <div class="unit-toggle" id="tempToggle">
+        <button type="button" data-unit="C" class="active">C</button>
+        <button type="button" data-unit="F">F</button>
+      </div>
+    </div>
+      <div class="weather-grid">
+        <div class="weather-stat">
+          <div class="stat-value" id="tempVal">&mdash;</div>
+          <div class="stat-label">Temperature</div>
+        </div>
+        <div class="weather-stat">
+          <div class="stat-value" id="humidVal">&mdash;</div>
+          <div class="stat-label">Humidity</div>
+        </div>
+        <div class="weather-stat">
+          <div class="stat-value" id="condVal">&mdash;</div>
+          <div class="stat-label">Condition</div>
+        </div>
+      </div>
+      <div class="speed-highlight">
+        <div>
+          <div class="speed-label">Speed of sound at this temperature</div>
+          <div class="formula-note">v = 331.3 &times; &radic;(1 + T/273.15) m/s</div>
+        </div>
+        <div class="speed-value" id="soundSpeed">&mdash; m/s</div>
+      </div>
+      <div class="location-status">
+        <div class="status-dot loading" id="statusDot"></div>
+        <span id="statusText">Waiting for location...</span>
+      </div>
+      <div class="error-msg" id="errorMsg"></div>
+      <button class="btn-locate" id="locateBtn" onclick="fetchWeather()">&#128205; Use My Location</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">Stopwatch</div>
+      <div class="stopwatch-display">
+        <div class="timer-digits">
+          <span id="timerMins">00</span>:<span id="timerSecs">00</span><span class="timer-ms">.<span id="timerMs">00</span></span>
+        </div>
+        <div class="timer-unit">minutes : seconds : centiseconds</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-main btn-start" id="btnStart" onclick="startTimer()">&#9654; Start</button>
+        <button class="btn-main btn-stop" id="btnStop" onclick="stopTimer()">&#9632; Thunder</button>
+      </div>
+
+      <div class="instruction-bar" id="instruction">Press START when you see lightning. Press THUNDER when you hear it.</div>
+    </div>
+  </div>
+
+  <div class="panel result-panel" id="resultPanel">
+    <div class="panel-label">
+      <span class="label-row">Distance to Lightning</span>
+      <div class="unit-toggle" id="distToggle">
+        <button type="button" data-unit="KM" class="active">KM</button>
+        <button type="button" data-unit="MI">MI</button>
+      </div>
+    </div>
+    <div class="result-distance">
+      <div class="result-km" id="resultKm" style="color: var(--accent);">&mdash;</div>
+      <div class="result-unit">kilometres away</div>
+      <div><span class="safety-badge" id="safetyBadge"></span></div>
+    </div>
+    <div class="result-breakdown">
+      <div class="breakdown-item">
+        <div class="breakdown-val" id="resTime">&mdash;</div>
+        <div class="breakdown-lbl">Delay (s)</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="breakdown-val" id="resSpeed">&mdash;</div>
+        <div class="breakdown-lbl">Sound speed</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="breakdown-val" id="resMiles">&mdash;</div>
+        <div class="breakdown-lbl">Miles away</div>
+      </div>
+    </div>
+    <button class="btn-reset" onclick="resetAll()">&#8635; Reset &amp; measure again</button>
+  </div>
+</div>
+
+<script>
+  let timerInterval = null;
+  let startTime = null;
+  let elapsed = 0;
+  let running = false;
+  let soundSpeedMs = 343;
+  let tempUnit = 'C';
+  let distUnit = 'KM';
+  let latestWeather = { tempC: null, humidity: null, condition: null };
+
+  function pad(n) { return String(Math.floor(n)).padStart(2, '0'); }
+
+  function updateDisplay(ms) {
+    const total = ms / 1000;
+    document.getElementById('timerMins').textContent = pad(Math.floor(total / 60));
+    document.getElementById('timerSecs').textContent = pad(Math.floor(total % 60));
+    document.getElementById('timerMs').textContent = pad(Math.floor((ms % 1000) / 10));
+  }
+
+  function startTimer() {
+    if (running) return;
+    running = true;
+    startTime = Date.now() - elapsed;
+    timerInterval = setInterval(() => {
+      elapsed = Date.now() - startTime;
+      updateDisplay(elapsed);
+    }, 16);
+    const btn = document.getElementById('btnStart');
+    btn.textContent = '\u26A1 Lightning!';
+    btn.style.background = 'var(--amber)';
+    btn.style.color = '#1a1200';
+    btn.style.boxShadow = '0 0 22px var(--amber-glow)';
+    btn.onclick = null;
+    document.getElementById('btnStop').classList.add('active');
+    document.getElementById('instruction').textContent = 'Press START when you see lightning. Press THUNDER when you hear it.';
+    triggerFlash();
+  }
+
+  function stopTimer() {
+    if (!running) return;
+    clearInterval(timerInterval);
+    running = false;
+    elapsed = Date.now() - startTime;
+    updateDisplay(elapsed);
+    showResult(elapsed / 1000);
+    document.getElementById('instruction').textContent = 'Measurement complete.';
+  }
+
+  function triggerFlash() {
+    const f = document.getElementById('flashOverlay');
+    f.classList.add('flash');
+    const bolt = document.getElementById('boltIcon');
+    bolt.style.animation = 'none';
+    bolt.style.filter = 'drop-shadow(0 0 14px gold)';
+    setTimeout(() => {
+      f.classList.remove('flash');
+      bolt.style.filter = '';
+      bolt.style.animation = 'pulse 2.2s ease-in-out infinite';
+    }, 160);
+  }
+
+  function showResult(seconds) {
+    const dist = soundSpeedMs * seconds;
+    const km = dist / 1000;
+    const miles = km * 0.621371;
+
+    const displayVal = distUnit === 'KM' ? km : miles;
+    document.getElementById('resultKm').textContent = displayVal.toFixed(2);
+    document.getElementById('resTime').textContent = seconds.toFixed(2);
+    document.getElementById('resSpeed').textContent = soundSpeedMs.toFixed(1) + ' m/s';
+    document.getElementById('resMiles').textContent = (distUnit === 'KM' ? miles : km).toFixed(2);
+    document.querySelector('.result-unit').textContent = distUnit === 'KM' ? 'kilometres away' : 'miles away';
+
+    const badge = document.getElementById('safetyBadge');
+    const kmEl = document.getElementById('resultKm');
+    if (km < 3) {
+      badge.textContent = '\u26A0 Seek shelter now';
+      badge.className = 'safety-badge danger';
+      kmEl.style.color = 'var(--danger)';
+    } else if (km < 8) {
+      badge.textContent = '\u26A1 Caution \u2014 move indoors';
+      badge.className = 'safety-badge warning';
+      kmEl.style.color = 'var(--amber)';
+    } else {
+      badge.textContent = '\u2713 Safe distance';
+      badge.className = 'safety-badge safe';
+      kmEl.style.color = 'var(--lime)';
+    }
+
+    document.getElementById('resultPanel').classList.add('visible');
+  }
+
+  function resetAll() {
+    clearInterval(timerInterval);
+    running = false; elapsed = 0; startTime = null;
+    updateDisplay(0);
+    document.getElementById('resultPanel').classList.remove('visible');
+    const btn = document.getElementById('btnStart');
+    btn.textContent = '\u25B6 Start';
+    btn.style.background = 'linear-gradient(135deg, var(--accent-strong), var(--accent))';
+    btn.style.color = '#041019';
+    btn.style.boxShadow = '0 18px 35px rgba(46, 188, 255, 0.3)';
+    btn.onclick = startTimer;
+    document.getElementById('btnStop').classList.remove('active');
+    document.getElementById('instruction').textContent = 'Timer running \u2014 press THUNDER when you hear it.';
+  }
+
+  function calcSoundSpeed(tempC) {
+    return 331.3 * Math.sqrt(1 + tempC / 273.15);
+  }
+
+  function formatTemp(tempC) {
+    if (tempUnit === 'F') {
+      return (tempC * 9 / 5 + 32).toFixed(1) + '\u00B0F';
+    }
+    return tempC.toFixed(1) + '\u00B0C';
+  }
+
+  function renderWeather() {
+    if (latestWeather.tempC === null) return;
+    document.getElementById('tempVal').textContent = formatTemp(latestWeather.tempC);
+    document.getElementById('humidVal').textContent = latestWeather.humidity !== null ? latestWeather.humidity + '%' : '\u2014';
+    document.getElementById('condVal').textContent = latestWeather.condition || '\u2014';
+    soundSpeedMs = calcSoundSpeed(latestWeather.tempC);
+    document.getElementById('soundSpeed').textContent = soundSpeedMs.toFixed(1) + ' m/s';
+  }
+
+  function useFallbackTemp(t) {
+    latestWeather = { tempC: t, humidity: null, condition: null };
+    renderWeather();
+  }
+
+  async function fetchWeather() {
+    const dot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const errorMsg = document.getElementById('errorMsg');
+    errorMsg.textContent = '';
+    dot.className = 'status-dot loading';
+    statusText.textContent = 'Locating you...';
+
+    if (!navigator.geolocation) {
+      dot.className = 'status-dot error';
+      statusText.textContent = 'Geolocation not supported';
+      useFallbackTemp(25);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      const lat = pos.coords.latitude.toFixed(4);
+      const lon = pos.coords.longitude.toFixed(4);
+      statusText.textContent = `Location: ${lat}, ${lon}`;
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weathercode&temperature_unit=celsius&timezone=auto`);
+        const data = await res.json();
+        const temp = data.current.temperature_2m;
+        const humidity = data.current.relative_humidity_2m;
+        const wcode = data.current.weathercode;
+        const cond = wcode >= 95 ? 'Storm' : wcode >= 61 ? 'Rain' : wcode >= 1 ? 'Cloudy' : 'Clear';
+
+        latestWeather = { tempC: temp, humidity: humidity, condition: cond };
+        renderWeather();
+        dot.className = 'status-dot active';
+        statusText.textContent = 'Live data loaded';
+        document.getElementById('locateBtn').textContent = '\u21BB Refresh Weather';
+      } catch(e) {
+        dot.className = 'status-dot error';
+        statusText.textContent = 'Weather fetch failed \u2014 using 25\u00B0C default';
+        useFallbackTemp(25);
+      }
+    }, () => {
+      dot.className = 'status-dot error';
+      statusText.textContent = 'Location denied \u2014 using 25\u00B0C default';
+      errorMsg.textContent = 'Allow location access for accurate results.';
+      useFallbackTemp(25);
+    });
+  }
+
+  fetchWeather();
+
+  document.getElementById('tempToggle').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-unit]');
+    if (!btn) return;
+    tempUnit = btn.dataset.unit;
+    document.querySelectorAll('#tempToggle button').forEach((b) => b.classList.toggle('active', b === btn));
+    renderWeather();
+  });
+
+  document.getElementById('distToggle').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-unit]');
+    if (!btn) return;
+    distUnit = btn.dataset.unit;
+    document.querySelectorAll('#distToggle button').forEach((b) => b.classList.toggle('active', b === btn));
+    if (elapsed > 0) showResult(elapsed / 1000);
+  });
+</script>
+
+
+
+
